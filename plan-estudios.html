@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>
+/* ============================================================
+   CONEXIÓN CON TU HOJA DE GOOGLE
+   Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec).
+   Si algún día la cambias, este es el único lugar que debes editar.
+   ============================================================ */
+const URL_API = "https://script.google.com/macros/s/AKfycbwivcOzvgsmiinEY-0QeQhwgGXTOt028N06TWH-UKjvk6xiF_5aPqCqULIe2URKthIK1A/exec";
+const NOMBRE_PESTANA = "PLAN_ESTUDIOS";   // nombre exacto de la pestaña en tu hoja
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de estudios del Instituto del Oriente</title>
+<style>
+:root{
+  --fondo:#F2F5F4; --superficie:#FFFFFF; --tinta:#16222B; --suave:#5B6B73; --borde:#D6DEDC;
+  --acento:#0F6E6E; --acento-fondo:#E3F1F0; --hover:#F0F6F5;
+  --bajo:#A5271B; --bajo-f:#FCE6E3; --medio:#7A5200; --medio-f:#FBEFC8; --alto:#16673B; --alto-f:#DDF2E4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --fondo:#0F1719; --superficie:#172124; --tinta:#E6EEEC; --suave:#9DB0AE; --borde:#2A3A3D;
+    --acento:#5FC4BF; --acento-fondo:#1B3434; --hover:#1C2A2D;
+    --bajo:#FFB4AB; --bajo-f:#4A2220; --medio:#F5D27A; --medio-f:#47380F; --alto:#9BE0B4; --alto-f:#16392A;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:15px/1.5 "Avenir Next","Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.pagina{max-width:1280px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0 0 24px;color:var(--suave)}
+.panel{background:var(--superficie);border:1px solid var(--borde);border-radius:12px}
+.barra{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px}
+.campo{display:flex;flex-direction:column;gap:5px}
+.campo.busqueda{flex:1 1 260px}
+label{font-size:13px;font-weight:600;color:var(--suave)}
+input,select,button{font:inherit;color:var(--tinta);background:var(--superficie);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;min-height:40px}
+input{width:100%}
+select{min-width:190px}
+button{cursor:pointer;font-weight:600;color:var(--acento)}
+button:hover{background:var(--acento-fondo)}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.resumen{padding:0 16px 12px;color:var(--suave);font-size:14px}
+.resumen strong{color:var(--tinta)}
+.tabla-caja{overflow:auto;max-height:68vh;border-top:1px solid var(--borde);border-radius:0 0 12px 12px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--borde);white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:var(--superficie);font-size:13px;font-weight:700;color:var(--suave);box-shadow:0 1px 0 var(--borde)}
+tbody tr:hover td{background:var(--hover)}
+tbody tr:last-child td{border-bottom:0}
+td.id{font-weight:700;color:var(--acento)}
+.centro{text-align:center}
+.chip{display:inline-block;min-width:58px;text-align:center;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.chip.Bajo{color:var(--bajo);background:var(--bajo-f)}
+.chip.Medio{color:var(--medio);background:var(--medio-f)}
+.chip.Alto{color:var(--alto);background:var(--alto-f)}
+.nada{color:var(--suave)}
+.vacio{padding:36px 16px;text-align:center;color:var(--suave)}
+.notas{margin:14px 4px 0;color:var(--suave);font-size:13px}
+.notas p{margin:0 0 4px}
+:root{--i:#D3E5F8;--it:#10416E;--sombra:rgba(0,0,0,.04)}
+@media (prefers-color-scheme: dark){:root{--i:#1F3C59;--it:#A9CFF2;--sombra:rgba(255,255,255,.04)}}
+.panel+.panel{margin-top:20px}
+h2{font-size:18px;margin:0;padding:16px 16px 4px}
+.ayuda{margin:0;padding:0 16px 12px;color:var(--suave);font-size:14px}
+.tabla-caja{max-height:none}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 22px;padding:0 16px 14px;font-size:14px;color:var(--suave);align-items:center}
+.leyenda span{display:inline-flex;align-items:center;gap:8px}
+.m{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;font-weight:700}
+.leyenda .m{width:26px;height:26px;font-size:13px}
+.m.I{background:var(--i);color:var(--it)}.m.D{background:var(--medio-f);color:var(--medio)}.m.C{background:var(--alto-f);color:var(--alto)}
+.m.nada{background:var(--hover);border:1px dashed var(--borde)}
+table.matriz{min-width:0;width:100%}
+.matriz th,.matriz td{padding:8px 6px;text-align:center;white-space:normal;border-bottom:1px solid var(--borde)}
+.matriz thead th{box-shadow:none;border-bottom:1px solid var(--borde);color:var(--tinta)}
+.matriz th.sem{font-size:13px;color:var(--acento);background:var(--acento-fondo);border-left:2px solid var(--superficie)}
+.matriz th.asig{min-width:96px;font-size:12px;font-weight:500;color:var(--suave);vertical-align:top;line-height:1.3}
+.matriz th.asig b{display:block;font-size:13px;color:var(--tinta)}
+.matriz th.etq{position:sticky;left:0;z-index:2;text-align:left;min-width:230px;background:var(--superficie);font-size:14px;color:var(--tinta)}
+.matriz tbody th.etq{font-weight:600;z-index:1;box-shadow:1px 0 0 var(--borde)}
+.matriz thead th.etq{vertical-align:bottom}
+.matriz td.cel{background:var(--sombra);border-left:1px solid var(--borde)}
+.matriz td.tot{font-weight:700;color:var(--suave)}
+.cod{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:var(--acento);background:var(--acento-fondo);margin-right:6px}
+td.nombre{font-weight:700;white-space:normal;min-width:220px}
+.comp{display:inline-block;margin:0 4px 4px 0;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
+.comp.I{background:var(--i);color:var(--it)}.comp.D{background:var(--medio-f);color:var(--medio)}.comp.C{background:var(--alto-f);color:var(--alto)}
+td.comps{white-space:normal;min-width:240px}
+.vacio{border-top:1px solid var(--borde)}
+.leyenda i{font-style:normal}
+.volver{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--acento);font-weight:600;font-size:14px;text-decoration:none}
+.volver::before{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.volver:hover{text-decoration:underline}
+.estado{margin:0;padding:10px 16px;font-size:14px;color:var(--suave);border-top:1px solid var(--borde)}
+.estado.ok{color:var(--alto)}.estado.error{color:var(--bajo)}
+button.principal{background:var(--acento);color:var(--superficie);border-color:var(--acento)}
+button.principal:hover{background:var(--acento);filter:brightness(1.1)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.peque{padding:5px 12px;min-height:34px;font-size:14px}
+dialog{width:min(720px,calc(100% - 24px));max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--borde);border-radius:14px;background:var(--superficie);color:var(--tinta)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 16px;font-size:20px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.rejilla .campo input,.rejilla .campo select{width:100%;min-width:0}
+.campo small{color:var(--suave);font-size:13px}
+.clave{margin-top:16px}
+.mensaje{min-height:1.5em;margin:12px 0 0;font-weight:600}
+.mensaje.error{color:var(--bajo)}
+.botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+td.acciones{text-align:center}
+@media (max-width:700px),(pointer:coarse){input,select,button,button.peque{min-height:44px}}
+textarea{font:inherit;color:var(--tinta);background:var(--superficie);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;width:100%;min-width:0;resize:vertical}
+.rejilla .ancho{grid-column:1/-1}
+.chip.Coincide{color:var(--alto);background:var(--alto-f)}.chip.Revisar{color:var(--medio);background:var(--medio-f)}
+@media (max-width:700px),(pointer:coarse){summary{padding:12px 0}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <a class="volver" href="index.html">Volver al menú</a>
+  <h1>Plan de estudios del Instituto del Oriente</h1>
+  <p class="sub">Licenciatura en Ciencias de la Educación, 8 semestres. Asignaturas, créditos y su aporte a cada competencia. Datos ficticios.</p>
+
+  <section class="panel" aria-label="Filtros">
+    <div class="barra">
+      <div class="campo busqueda">
+        <label for="buscar">Buscar</label>
+        <input id="buscar" type="search" placeholder="Escribe una asignatura, un ID o un tipo" autocomplete="off">
+      </div>
+      <div class="campo"><label for="semestre">Semestre</label><select id="semestre"><option value="">Todos los semestres</option></select></div>
+      <div class="campo"><label for="tipo">Tipo</label><select id="tipo"><option value="">Todos los tipos</option></select></div>
+      <button id="limpiar" type="button">Limpiar filtros</button>
+      <button id="actualizar" type="button">Actualizar desde la hoja</button>
+    </div>
+    <p class="estado carga" id="estado" role="status" aria-live="polite">Conectando con la hoja de Google…</p>
+    <p class="resumen" id="resumen" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-label="Matriz de competencias por asignatura">
+    <h2>Matriz competencia × asignatura</h2>
+    <p class="ayuda">Cada letra indica cómo trabaja la asignatura esa competencia. Pasa el cursor sobre una letra para ver el detalle.</p>
+    <div class="leyenda">
+      <span><i class="m I">I</i>Introduce</span><span><i class="m D">D</i>Desarrolla</span><span><i class="m C">C</i>Consolida</span>
+      <span><i class="m nada"></i>No se trabaja</span>
+    </div>
+    <div class="tabla-caja" id="caja-matriz"><table class="matriz" id="matriz"></table></div>
+    <div class="vacio" id="vacio" hidden>Ninguna asignatura coincide con la búsqueda. Cambia las palabras o usa Limpiar filtros.</div>
+  </section>
+
+  <section class="panel" aria-label="Asignaturas">
+    <h2>Asignaturas</h2>
+    <p class="ayuda">Créditos, tipo y competencias que aporta cada asignatura. Con Editar cambias sus datos y su aporte a cada competencia.</p>
+    <div class="tabla-caja">
+      <table>
+        <thead><tr><th>ID</th><th>Asignatura</th><th class="centro">Semestre</th><th class="centro">Créditos</th><th>Tipo</th><th>Competencias que aporta</th><th class="centro">Acciones</th></tr></thead>
+        <tbody id="cuerpo"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="notas">
+    <p>Para agregar una asignatura nueva, hazlo directamente en la hoja de Google (en los bloques Asignaturas y Matriz de trazabilidad), porque ahí también se actualizan los totales.</p>
+  </div>
+</main>
+
+<dialog id="dialogo" aria-labelledby="dialogo-titulo">
+  <form id="formulario" novalidate>
+    <h2 id="dialogo-titulo"></h2>
+    <div class="rejilla" id="rejilla"></div>
+    <div class="campo clave">
+      <label for="f-clave">Clave para guardar</label>
+      <input id="f-clave" type="password" autocomplete="off">
+      <small>Es la CLAVE_SECRETA de tu Apps Script. No se guarda en este archivo.</small>
+    </div>
+    <p class="mensaje" id="f-mensaje" role="alert"></p>
+    <div class="botones">
+      <button type="submit" class="principal" id="f-guardar">Guardar en la hoja</button>
+      <button type="button" id="f-cancelar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ---------- Herramientas comunes: conexión con la hoja de Google ---------- */
+const CLAVE_SESION = "ido_clave_api";
+const $ = id => document.getElementById(id);
+const quitarAcentos = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sinPunto = t => String(t).replace(/\.+$/, "");
+const urlValida = () => !!URL_API && URL_API.indexOf("/exec") !== -1;
+
+/* GET sin encabezados y POST como text/plain: son "peticiones simples", así el navegador
+   no hace la consulta previa (preflight) que Apps Script no sabe responder.
+   Por eso funciona desde GitHub Pages o desde cualquier otro sitio. */
+async function pedir(url, opciones) {
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), 25000);
+  try {
+    const respuesta = await fetch(url, Object.assign({ signal: control.signal }, opciones));
+    const crudo = await respuesta.text();
+    let datos;
+    try { datos = JSON.parse(crudo); }
+    catch (e) { throw new Error("la URL no devolvió datos en JSON. Revisa que la implementación tenga acceso para Cualquier persona y que la URL termine en /exec"); }
+    if (!datos.ok) throw new Error(datos.error || "error desconocido");
+    return datos;
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("la hoja tardó demasiado en responder");
+    if (e instanceof TypeError) throw new Error("no hay conexión con la hoja de Google");
+    throw e;
+  } finally { clearTimeout(limite); }
+}
+const leer = (hoja, tabla) => pedir(URL_API + "?hoja=" + encodeURIComponent(hoja) + (tabla ? "&tabla=" + encodeURIComponent(tabla) : "") + "&t=" + Date.now());
+const enviar = cuerpo => pedir(URL_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+
+function estado(mensaje, tipo) { $("estado").textContent = mensaje; $("estado").className = "estado " + tipo; }
+function claveGuardada() { try { return sessionStorage.getItem(CLAVE_SESION) || ""; } catch (e) { return ""; } }
+function recordarClave(c) { try { sessionStorage.setItem(CLAVE_SESION, c); } catch (e) {} }
+function abrirDialogo() { const d = $("dialogo"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+function cerrarDialogo() { const d = $("dialogo"); if (d.close) d.close(); else d.removeAttribute("open"); }
+
+function llenarSelect(select, opciones, todos) {
+  const anterior = select.value;
+  select.innerHTML = "";
+  select.add(new Option(todos, ""));
+  opciones.forEach(o => { const p = Array.isArray(o) ? o : [o, o]; select.add(new Option(p[1], p[0])); });
+  if (opciones.some(o => String(Array.isArray(o) ? o[0] : o) === anterior)) select.value = anterior;
+}
+
+/* ---------- Formularios (ventana para agregar o editar) ----------
+   Cada campo es [nombreDelCampo, etiqueta, tipo]. El tipo puede ser "texto", "numero", "area"
+   o una lista de opciones (cada opción: "texto" o [valor, "texto que se ve"]). */
+const pares = lista => lista.map(x => Array.isArray(x) ? x : [x, x]);
+function construirRejilla(campos) {
+  $("rejilla").innerHTML = campos.map(([campo, etiqueta, tipo]) => {
+    const id = "f-" + campo; let control;
+    if (Array.isArray(tipo)) control = `<select id="${id}"></select>`;
+    else if (tipo === "numero") control = `<input id="${id}" type="number" min="0" step="1" inputmode="numeric">`;
+    else if (tipo === "area") control = `<textarea id="${id}" rows="3"></textarea>`;
+    else control = `<input id="${id}" type="text" autocomplete="off">`;
+    return `<div class="campo${tipo === "area" ? " ancho" : ""}"><label for="${id}">${esc(etiqueta)}</label>${control}</div>`;
+  }).join("");
+}
+function llenarCampos(campos, valores) {
+  campos.forEach(([campo,, tipo]) => {
+    const control = $("f-" + campo), valor = valores && valores[campo] != null ? valores[campo] : "";
+    if (Array.isArray(tipo)) {
+      let op = pares(tipo);
+      if (valor !== "" && !op.some(p => String(p[0]) === String(valor))) op = op.concat([[valor, valor]]);
+      const vacio = op.some(p => p[0] === "") ? "" : '<option value="">Elige una opción</option>';
+      control.innerHTML = vacio + op.map(p => `<option value="${esc(p[0])}">${esc(p[1])}</option>`).join("");
+      control.value = valor;
+    } else control.value = valor;
+  });
+}
+function leerCampos(campos) {
+  const o = {};
+  campos.forEach(([campo,, tipo]) => { const v = $("f-" + campo).value.trim(); o[campo] = tipo === "numero" && v !== "" ? Number(v) : v; });
+  return o;
+}
+function mensajeFormulario(t) { $("f-mensaje").textContent = t; }
+async function ejecutarGuardado(accion) {
+  mensajeFormulario(""); $("f-guardar").disabled = true; $("f-guardar").textContent = "Guardando…";
+  try { await accion(); return true; }
+  catch (err) { mensajeFormulario("No se guardó: " + sinPunto(err.message) + "."); return false; }
+  finally { $("f-guardar").disabled = false; $("f-guardar").textContent = "Guardar en la hoja"; }
+}
+
+/* DATOS_DE_EJEMPLO: se muestran solo si no se puede leer la hoja de Google (por ejemplo, sin internet).
+   Cuando hay conexión, la página usa los datos de tu hoja. */
+const ASIGNATURAS_DE_EJEMPLO = [
+  {"ID_ASIGNATURA": "A01", "NOMBRE_ASIGNATURA": "Fundamentos de la Educación", "SEMESTRE": 1, "CREDITOS": 6, "TIPO": "Teórica"},
+  {"ID_ASIGNATURA": "A02", "NOMBRE_ASIGNATURA": "Comunicación Oral y Escrita", "SEMESTRE": 1, "CREDITOS": 6, "TIPO": "Teórico-práctica"},
+  {"ID_ASIGNATURA": "A03", "NOMBRE_ASIGNATURA": "Psicología del Desarrollo", "SEMESTRE": 2, "CREDITOS": 6, "TIPO": "Teórica"},
+  {"ID_ASIGNATURA": "A04", "NOMBRE_ASIGNATURA": "Pensamiento Lógico y Crítico", "SEMESTRE": 2, "CREDITOS": 6, "TIPO": "Teórico-práctica"},
+  {"ID_ASIGNATURA": "A05", "NOMBRE_ASIGNATURA": "Teorías del Aprendizaje", "SEMESTRE": 3, "CREDITOS": 6, "TIPO": "Teórica"},
+  {"ID_ASIGNATURA": "A06", "NOMBRE_ASIGNATURA": "Metodología de la Investigación Educativa", "SEMESTRE": 3, "CREDITOS": 8, "TIPO": "Teórico-práctica"},
+  {"ID_ASIGNATURA": "A07", "NOMBRE_ASIGNATURA": "Didáctica General", "SEMESTRE": 4, "CREDITOS": 8, "TIPO": "Teórico-práctica"},
+  {"ID_ASIGNATURA": "A08", "NOMBRE_ASIGNATURA": "Dinámicas de Grupo y Liderazgo", "SEMESTRE": 4, "CREDITOS": 6, "TIPO": "Teórico-práctica"}
+];
+const TRAZABILIDAD_DE_EJEMPLO = {
+  "A01": {"C01": "I", "C05": "I"},
+  "A02": {"C01": "I", "C02": "I"},
+  "A03": {"C03": "I", "C05": "D"},
+  "A04": {"C01": "D", "C04": "I"},
+  "A05": {"C01": "D"},
+  "A06": {"C01": "D", "C02": "D", "C04": "D"},
+  "A07": {"C02": "D", "C03": "D", "C04": "D"},
+  "A08": {"C03": "D", "C05": "D"}
+};
+const COMPETENCIAS_DE_EJEMPLO = {
+  C01:"Pensamiento crítico", C02:"Comunicación efectiva", C03:"Trabajo colaborativo",
+  C04:"Resolución de problemas", C05:"Responsabilidad ética y ciudadana"
+};
+const NIVELES = { I:"Introduce", D:"Desarrolla", C:"Consolida" };
+const TIPOS = ["Teórica","Teórico-práctica","Práctica"];
+const ATRIBUTOS = ["NOMBRE_ASIGNATURA","SEMESTRE","CREDITOS","TIPO"];
+
+let ASIGNATURAS = [], TRAZABILIDAD = {}, COMPETENCIAS = {}, conectado = false, editando = null;
+const nivelDe = (asig, comp) => (TRAZABILIDAD[asig] || {})[comp] || "";
+const tablaDe = (tablas, clave) => tablas.find(t => t.id.indexOf(clave) !== -1);
+
+async function cargar() {
+  estado("Cargando datos de la hoja de Google…", "carga");
+  $("actualizar").disabled = true;
+  try {
+    if (!urlValida()) throw new Error("falta la URL de Apps Script al inicio del archivo");
+    const tablas = (await leer(NOMBRE_PESTANA)).tablas;   // esta pestaña tiene tres tablas: competencias, asignaturas y matriz
+    const tc = tablaDe(tablas, "competencias"), ta = tablaDe(tablas, "asignaturas"), tm = tablaDe(tablas, "matriz");
+    if (!tc || !ta || !tm) throw new Error("no encontré las tablas de competencias, asignaturas y matriz en la pestaña " + NOMBRE_PESTANA);
+    COMPETENCIAS = Object.fromEntries(tc.filas.map(f => [f.ID_COMPETENCIA, f.NOMBRE_COMPETENCIA]));
+    ASIGNATURAS = ta.filas.map(f => ({ ID_ASIGNATURA: f.ID_ASIGNATURA, NOMBRE_ASIGNATURA: f.NOMBRE_ASIGNATURA, SEMESTRE: Number(f.SEMESTRE), CREDITOS: Number(f.CREDITOS), TIPO: f.TIPO }));
+    TRAZABILIDAD = {};
+    tm.filas.forEach(f => {
+      TRAZABILIDAD[f.ID_ASIGNATURA] = {};
+      Object.keys(COMPETENCIAS).forEach(c => { if (NIVELES[f[c]]) TRAZABILIDAD[f.ID_ASIGNATURA][c] = f[c]; });
+    });
+    conectado = true;
+    estado("Conectado a la hoja de Google. " + ASIGNATURAS.length + " asignaturas cargadas.", "ok");
+  } catch (e) {
+    ASIGNATURAS = ASIGNATURAS_DE_EJEMPLO.map(a => Object.assign({}, a)); TRAZABILIDAD = JSON.parse(JSON.stringify(TRAZABILIDAD_DE_EJEMPLO));
+    COMPETENCIAS = Object.assign({}, COMPETENCIAS_DE_EJEMPLO); conectado = false;
+    estado("No se pudo leer la hoja: " + sinPunto(e.message) + ". Se muestran los datos de ejemplo del archivo y no se puede guardar. Pulsa Actualizar para reintentar.", "error");
+  }
+  $("actualizar").disabled = false;
+  llenarFiltros(); pintar();
+}
+
+function llenarFiltros() {
+  llenarSelect($("semestre"), [...new Set(ASIGNATURAS.map(a => a.SEMESTRE))].sort((x, y) => x - y).map(s => [String(s), "Semestre " + s]), "Todos los semestres");
+  llenarSelect($("tipo"), [...new Set(ASIGNATURAS.map(a => a.TIPO))].sort((x, y) => x.localeCompare(y, "es")), "Todos los tipos");
+}
+function filtrar() {
+  const q = quitarAcentos($("buscar").value.trim()), s = $("semestre").value, t = $("tipo").value;
+  return ASIGNATURAS.filter(a => (!s || String(a.SEMESTRE) === s) && (!t || a.TIPO === t) &&
+    (!q || quitarAcentos(Object.values(a).join(" ")).includes(q)))
+    .sort((x, y) => x.SEMESTRE - y.SEMESTRE || x.ID_ASIGNATURA.localeCompare(y.ID_ASIGNATURA));
+}
+
+function pintarMatriz(lista) {
+  const grupos = [];
+  lista.forEach(a => { const g = grupos[grupos.length - 1]; g && g.sem === a.SEMESTRE ? g.n++ : grupos.push({ sem: a.SEMESTRE, n: 1 }); });
+  const cab1 = `<tr><th class="etq" rowspan="2">Competencia</th>${grupos.map(g => `<th class="sem" colspan="${g.n}">Semestre ${g.sem}</th>`).join("")}<th rowspan="2" title="Asignaturas mostradas que trabajan la competencia">Asignaturas</th></tr>`;
+  const cab2 = `<tr>${lista.map(a => `<th class="asig" title="${esc(a.NOMBRE_ASIGNATURA)}"><b>${esc(a.ID_ASIGNATURA)}</b>${esc(a.NOMBRE_ASIGNATURA)}</th>`).join("")}</tr>`;
+  const filas = Object.entries(COMPETENCIAS).map(([cid, nombre]) => {
+    const celdas = lista.map(a => {
+      const n = nivelDe(a.ID_ASIGNATURA, cid);
+      return n ? `<td class="cel"><span class="m ${n}" title="${cid} en ${esc(a.ID_ASIGNATURA)}: ${NIVELES[n]}">${n}</span></td>` : `<td class="cel"></td>`;
+    }).join("");
+    const total = lista.filter(a => nivelDe(a.ID_ASIGNATURA, cid)).length;
+    return `<tr><th class="etq" scope="row"><span class="cod">${esc(cid)}</span>${esc(nombre)}</th>${celdas}<td class="tot">${total}</td></tr>`;
+  }).join("");
+  $("matriz").innerHTML = `<thead>${cab1}${cab2}</thead><tbody>${filas}</tbody>`;
+}
+
+function pintar() {
+  const lista = filtrar();
+  $("caja-matriz").hidden = lista.length === 0; $("vacio").hidden = lista.length > 0;
+  if (lista.length) pintarMatriz(lista);
+  $("cuerpo").innerHTML = lista.map(a => {
+    const chips = Object.keys(COMPETENCIAS).filter(c => nivelDe(a.ID_ASIGNATURA, c))
+      .map(c => `<span class="comp ${nivelDe(a.ID_ASIGNATURA, c)}" title="${esc(COMPETENCIAS[c])}: ${NIVELES[nivelDe(a.ID_ASIGNATURA, c)]}">${c} ${nivelDe(a.ID_ASIGNATURA, c)}</span>`).join("");
+    return `<tr><td class="id">${esc(a.ID_ASIGNATURA)}</td><td class="nombre">${esc(a.NOMBRE_ASIGNATURA)}</td>
+      <td class="centro">${esc(a.SEMESTRE)}</td><td class="centro">${esc(a.CREDITOS)}</td><td>${esc(a.TIPO)}</td>
+      <td class="comps">${chips || '<span class="nada">Ninguna</span>'}</td>
+      <td class="acciones"><button class="peque" type="button" data-id="${esc(a.ID_ASIGNATURA)}" ${conectado ? "" : "disabled"}>Editar</button></td></tr>`;
+  }).join("");
+  const cr = lista.reduce((s, a) => s + a.CREDITOS, 0);
+  $("resumen").innerHTML = `Mostrando <strong>${lista.length}</strong> de ${ASIGNATURAS.length} asignaturas, <strong>${cr}</strong> créditos`;
+}
+
+/* ---------- Editar una asignatura ---------- */
+const camposPlan = () => [
+  ["ID_ASIGNATURA","ID de la asignatura","texto"], ["NOMBRE_ASIGNATURA","Nombre","texto"],
+  ["SEMESTRE","Semestre","numero"], ["CREDITOS","Créditos","numero"], ["TIPO","Tipo",TIPOS],
+  ...Object.keys(COMPETENCIAS).map(c => [c, c + " " + COMPETENCIAS[c], [["", "No se trabaja"], ["I", "I Introduce"], ["D", "D Desarrolla"], ["C", "C Consolida"]]])
+];
+function abrirFormulario(a) {
+  editando = a; const campos = camposPlan();
+  $("dialogo-titulo").textContent = "Editar asignatura " + a.ID_ASIGNATURA;
+  construirRejilla(campos);
+  llenarCampos(campos, Object.assign({}, a, Object.fromEntries(Object.keys(COMPETENCIAS).map(c => [c, nivelDe(a.ID_ASIGNATURA, c)]))));
+  $("f-ID_ASIGNATURA").readOnly = true;
+  $("f-clave").value = claveGuardada(); mensajeFormulario("");
+  abrirDialogo(); $("f-NOMBRE_ASIGNATURA").focus();
+}
+
+$("formulario").addEventListener("submit", async e => {
+  e.preventDefault();
+  const campos = camposPlan(), nuevo = leerCampos(campos), clave = $("f-clave").value, id = editando.ID_ASIGNATURA;
+  if (!nuevo.NOMBRE_ASIGNATURA) return mensajeFormulario("Escribe el nombre de la asignatura.");
+  if (!Number.isInteger(nuevo.SEMESTRE) || nuevo.SEMESTRE < 1) return mensajeFormulario("El semestre debe ser un número entero, por ejemplo 1.");
+  if (!Number.isInteger(nuevo.CREDITOS) || nuevo.CREDITOS < 1) return mensajeFormulario("Los créditos deben ser un número entero mayor que 0.");
+  if (!nuevo.TIPO) return mensajeFormulario("Elige el tipo de asignatura.");
+  if (!clave) return mensajeFormulario("Escribe la clave para poder guardar.");
+  const datosAsig = {}, datosNiv = {};
+  ATRIBUTOS.forEach(c => { if (String(nuevo[c]) !== String(editando[c])) datosAsig[c] = nuevo[c]; });
+  Object.keys(COMPETENCIAS).forEach(c => { if (nuevo[c] !== nivelDe(id, c)) datosNiv[c] = nuevo[c]; });
+  const haySAsig = Object.keys(datosAsig).length > 0, hayNiv = Object.keys(datosNiv).length > 0;
+  if (!haySAsig && !hayNiv) return mensajeFormulario("No hay cambios que guardar.");
+  const ok = await ejecutarGuardado(async () => {
+    if (haySAsig) await enviar({ clave, accion: "editar", hoja: NOMBRE_PESTANA, tabla: "asignaturas", id, datos: datosAsig });
+    if (hayNiv) {
+      try { await enviar({ clave, accion: "editar", hoja: NOMBRE_PESTANA, tabla: "matriz", id, datos: datosNiv }); }
+      catch (err) { throw new Error(haySAsig ? "se guardaron los datos de la asignatura, pero no su aporte a las competencias: " + sinPunto(err.message) : err.message); }
+    }
+  });
+  if (!ok) return;
+  recordarClave(clave); cerrarDialogo();
+  await cargar();
+  estado("Cambios guardados en la hoja de Google para " + id + ".", "ok");
+});
+$("f-cancelar").addEventListener("click", cerrarDialogo);
+$("actualizar").addEventListener("click", cargar);
+$("cuerpo").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  const a = ASIGNATURAS.find(x => x.ID_ASIGNATURA === b.dataset.id); if (a) abrirFormulario(a);
+});
+["input","change"].forEach(ev => ["buscar","semestre","tipo"].forEach(id => $(id).addEventListener(ev, pintar)));
+$("limpiar").addEventListener("click", () => { $("buscar").value = ""; $("semestre").value = ""; $("tipo").value = ""; pintar(); $("buscar").focus(); });
+
+cargar();
+</script>
+</body>
+</html>

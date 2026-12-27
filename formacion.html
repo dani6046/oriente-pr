@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>
+/* ============================================================
+   CONEXIÓN CON TU HOJA DE GOOGLE
+   Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec).
+   Si algún día la cambias, este es el único lugar que debes editar.
+   ============================================================ */
+const URL_API = "https://script.google.com/macros/s/AKfycbwivcOzvgsmiinEY-0QeQhwgGXTOt028N06TWH-UKjvk6xiF_5aPqCqULIe2URKthIK1A/exec";
+const NOMBRE_PESTANA = "CURSOS";   // nombre exacto de la pestaña de cursos en tu hoja
+const PESTANA_ALUMNOS = "ALUMNOS";   // pestaña de alumnos, para contar quiénes están en nivel Bajo
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formación docente del Instituto del Oriente</title>
+<style>
+:root{
+  --fondo:#F2F5F4; --superficie:#FFFFFF; --tinta:#16222B; --suave:#5B6B73; --borde:#D6DEDC;
+  --acento:#0F6E6E; --acento-fondo:#E3F1F0; --hover:#F0F6F5;
+  --bajo:#A5271B; --bajo-f:#FCE6E3; --medio:#7A5200; --medio-f:#FBEFC8; --alto:#16673B; --alto-f:#DDF2E4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --fondo:#0F1719; --superficie:#172124; --tinta:#E6EEEC; --suave:#9DB0AE; --borde:#2A3A3D;
+    --acento:#5FC4BF; --acento-fondo:#1B3434; --hover:#1C2A2D;
+    --bajo:#FFB4AB; --bajo-f:#4A2220; --medio:#F5D27A; --medio-f:#47380F; --alto:#9BE0B4; --alto-f:#16392A;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:15px/1.5 "Avenir Next","Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.pagina{max-width:1280px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0 0 24px;color:var(--suave)}
+.panel{background:var(--superficie);border:1px solid var(--borde);border-radius:12px}
+.barra{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px}
+.campo{display:flex;flex-direction:column;gap:5px}
+.campo.busqueda{flex:1 1 260px}
+label{font-size:13px;font-weight:600;color:var(--suave)}
+input,select,button{font:inherit;color:var(--tinta);background:var(--superficie);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;min-height:40px}
+input{width:100%}
+select{min-width:190px}
+button{cursor:pointer;font-weight:600;color:var(--acento)}
+button:hover{background:var(--acento-fondo)}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.resumen{padding:0 16px 12px;color:var(--suave);font-size:14px}
+.resumen strong{color:var(--tinta)}
+.tabla-caja{overflow:auto;max-height:68vh;border-top:1px solid var(--borde);border-radius:0 0 12px 12px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--borde);white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:var(--superficie);font-size:13px;font-weight:700;color:var(--suave);box-shadow:0 1px 0 var(--borde)}
+tbody tr:hover td{background:var(--hover)}
+tbody tr:last-child td{border-bottom:0}
+td.id{font-weight:700;color:var(--acento)}
+.centro{text-align:center}
+.chip{display:inline-block;min-width:58px;text-align:center;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.chip.Bajo{color:var(--bajo);background:var(--bajo-f)}
+.chip.Medio{color:var(--medio);background:var(--medio-f)}
+.chip.Alto{color:var(--alto);background:var(--alto-f)}
+.nada{color:var(--suave)}
+.vacio{padding:36px 16px;text-align:center;color:var(--suave)}
+.notas{margin:14px 4px 0;color:var(--suave);font-size:13px}
+.notas p{margin:0 0 4px}
+.tabla-caja{max-height:none}
+table{min-width:0}
+th,td{padding:12px 10px}
+td{vertical-align:top}
+td.curso{white-space:normal;min-width:250px}
+td.curso strong{display:block}
+.obj{display:block;margin-top:4px;color:var(--suave);font-size:14px}
+td.comp{white-space:normal;min-width:140px}
+.cod{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;color:var(--acento);background:var(--acento-fondo);margin-right:6px}
+td.formato{white-space:normal;min-width:110px}
+td.formato strong{display:block}
+td.formato span{display:block;color:var(--suave);font-size:14px}
+td.rels{white-space:normal;min-width:220px}
+.rel{margin-bottom:6px}.rel:last-child{margin-bottom:0}
+.rl{display:block;font-size:12px;font-weight:700;color:var(--suave);margin-bottom:2px}
+.tag{display:inline-block;margin:0 4px 4px 0;padding:1px 8px;border:1px solid var(--borde);border-radius:6px;font-size:13px;background:var(--hover)}
+td.largo{white-space:normal;min-width:180px}
+th.num{white-space:normal;text-align:center;min-width:64px}
+.vacio{border-top:1px solid var(--borde)}
+.volver{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--acento);font-weight:600;font-size:14px;text-decoration:none}
+.volver::before{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.volver:hover{text-decoration:underline}
+.estado{margin:0;padding:10px 16px;font-size:14px;color:var(--suave);border-top:1px solid var(--borde)}
+.estado.ok{color:var(--alto)}.estado.error{color:var(--bajo)}
+button.principal{background:var(--acento);color:var(--superficie);border-color:var(--acento)}
+button.principal:hover{background:var(--acento);filter:brightness(1.1)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.peque{padding:5px 12px;min-height:34px;font-size:14px}
+dialog{width:min(720px,calc(100% - 24px));max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--borde);border-radius:14px;background:var(--superficie);color:var(--tinta)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 16px;font-size:20px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.rejilla .campo input,.rejilla .campo select{width:100%;min-width:0}
+.campo small{color:var(--suave);font-size:13px}
+.clave{margin-top:16px}
+.mensaje{min-height:1.5em;margin:12px 0 0;font-weight:600}
+.mensaje.error{color:var(--bajo)}
+.botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+td.acciones{text-align:center}
+@media (max-width:700px),(pointer:coarse){input,select,button,button.peque{min-height:44px}}
+textarea{font:inherit;color:var(--tinta);background:var(--superficie);border:1px solid var(--borde);border-radius:8px;padding:9px 11px;width:100%;min-width:0;resize:vertical}
+.rejilla .ancho{grid-column:1/-1}
+.chip.Coincide{color:var(--alto);background:var(--alto-f)}.chip.Revisar{color:var(--medio);background:var(--medio-f)}
+@media (max-width:700px),(pointer:coarse){summary{padding:12px 0}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <a class="volver" href="index.html">Volver al menú</a>
+  <h1>Formación docente del Instituto del Oriente</h1>
+  <p class="sub">Cursos para el profesorado, ligados a las competencias donde más alumnos necesitan apoyo. Datos ficticios.</p>
+
+  <section class="panel" aria-label="Lista de cursos">
+    <div class="barra">
+      <div class="campo busqueda">
+        <label for="buscar">Buscar</label>
+        <input id="buscar" type="search" placeholder="Escribe un curso, un ID o una palabra del objetivo" autocomplete="off">
+      </div>
+      <div class="campo"><label for="competencia">Competencia</label><select id="competencia"><option value="">Todas las competencias</option></select></div>
+      <div class="campo"><label for="modalidad">Modalidad</label><select id="modalidad"><option value="">Todas las modalidades</option></select></div>
+      <button id="limpiar" type="button">Limpiar filtros</button>
+      <button id="actualizar" type="button">Actualizar desde la hoja</button>
+      <button id="agregar" type="button" class="principal" disabled>Agregar curso</button>
+    </div>
+    <p class="estado carga" id="estado" role="status" aria-live="polite">Conectando con la hoja de Google…</p>
+    <p class="resumen" id="resumen" aria-live="polite"></p>
+    <div class="tabla-caja">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Curso</th><th>Competencia</th><th>Formato</th>
+          <th class="num">Cupo de docentes</th>
+          <th class="num" title="Alumnos que están en nivel Bajo en la competencia del curso">Alumnos en Bajo</th>
+          <th>Relacionado con</th><th>Producto final</th><th class="centro">Acciones</th>
+        </tr></thead>
+        <tbody id="cuerpo"></tbody>
+      </table>
+      <div class="vacio" id="vacio" hidden>Ningún curso coincide con la búsqueda. Cambia las palabras o usa Limpiar filtros.</div>
+    </div>
+  </section>
+
+  <div class="notas">
+    <p>Alumnos en Bajo cuenta cuántos alumnos del Instituto están en nivel Bajo en la competencia del curso, con los datos de la pestaña ALUMNOS. Sirve para decidir qué curso ofrecer primero.</p>
+    <p>Relacionado con muestra las estrategias, asignaturas e indicadores donde se aplica lo aprendido en el curso. En el formulario, escribe esos IDs separados por coma, por ejemplo E01, E02.</p>
+  </div>
+</main>
+
+<dialog id="dialogo" aria-labelledby="dialogo-titulo">
+  <form id="formulario" novalidate>
+    <h2 id="dialogo-titulo"></h2>
+    <div class="rejilla" id="rejilla"></div>
+    <div class="campo clave">
+      <label for="f-clave">Clave para guardar</label>
+      <input id="f-clave" type="password" autocomplete="off">
+      <small>Es la CLAVE_SECRETA de tu Apps Script. No se guarda en este archivo.</small>
+    </div>
+    <p class="mensaje" id="f-mensaje" role="alert"></p>
+    <div class="botones">
+      <button type="submit" class="principal" id="f-guardar">Guardar en la hoja</button>
+      <button type="button" id="f-cancelar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ---------- Herramientas comunes: conexión con la hoja de Google ---------- */
+const CLAVE_SESION = "ido_clave_api";
+const $ = id => document.getElementById(id);
+const quitarAcentos = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sinPunto = t => String(t).replace(/\.+$/, "");
+const urlValida = () => !!URL_API && URL_API.indexOf("/exec") !== -1;
+
+/* GET sin encabezados y POST como text/plain: son "peticiones simples", así el navegador
+   no hace la consulta previa (preflight) que Apps Script no sabe responder.
+   Por eso funciona desde GitHub Pages o desde cualquier otro sitio. */
+async function pedir(url, opciones) {
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), 25000);
+  try {
+    const respuesta = await fetch(url, Object.assign({ signal: control.signal }, opciones));
+    const crudo = await respuesta.text();
+    let datos;
+    try { datos = JSON.parse(crudo); }
+    catch (e) { throw new Error("la URL no devolvió datos en JSON. Revisa que la implementación tenga acceso para Cualquier persona y que la URL termine en /exec"); }
+    if (!datos.ok) throw new Error(datos.error || "error desconocido");
+    return datos;
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("la hoja tardó demasiado en responder");
+    if (e instanceof TypeError) throw new Error("no hay conexión con la hoja de Google");
+    throw e;
+  } finally { clearTimeout(limite); }
+}
+const leer = (hoja, tabla) => pedir(URL_API + "?hoja=" + encodeURIComponent(hoja) + (tabla ? "&tabla=" + encodeURIComponent(tabla) : "") + "&t=" + Date.now());
+const enviar = cuerpo => pedir(URL_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+
+function estado(mensaje, tipo) { $("estado").textContent = mensaje; $("estado").className = "estado " + tipo; }
+function claveGuardada() { try { return sessionStorage.getItem(CLAVE_SESION) || ""; } catch (e) { return ""; } }
+function recordarClave(c) { try { sessionStorage.setItem(CLAVE_SESION, c); } catch (e) {} }
+function abrirDialogo() { const d = $("dialogo"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+function cerrarDialogo() { const d = $("dialogo"); if (d.close) d.close(); else d.removeAttribute("open"); }
+
+function llenarSelect(select, opciones, todos) {
+  const anterior = select.value;
+  select.innerHTML = "";
+  select.add(new Option(todos, ""));
+  opciones.forEach(o => { const p = Array.isArray(o) ? o : [o, o]; select.add(new Option(p[1], p[0])); });
+  if (opciones.some(o => String(Array.isArray(o) ? o[0] : o) === anterior)) select.value = anterior;
+}
+
+/* ---------- Formularios (ventana para agregar o editar) ----------
+   Cada campo es [nombreDelCampo, etiqueta, tipo]. El tipo puede ser "texto", "numero", "area"
+   o una lista de opciones (cada opción: "texto" o [valor, "texto que se ve"]). */
+const pares = lista => lista.map(x => Array.isArray(x) ? x : [x, x]);
+function construirRejilla(campos) {
+  $("rejilla").innerHTML = campos.map(([campo, etiqueta, tipo]) => {
+    const id = "f-" + campo; let control;
+    if (Array.isArray(tipo)) control = `<select id="${id}"></select>`;
+    else if (tipo === "numero") control = `<input id="${id}" type="number" min="0" step="1" inputmode="numeric">`;
+    else if (tipo === "area") control = `<textarea id="${id}" rows="3"></textarea>`;
+    else control = `<input id="${id}" type="text" autocomplete="off">`;
+    return `<div class="campo${tipo === "area" ? " ancho" : ""}"><label for="${id}">${esc(etiqueta)}</label>${control}</div>`;
+  }).join("");
+}
+function llenarCampos(campos, valores) {
+  campos.forEach(([campo,, tipo]) => {
+    const control = $("f-" + campo), valor = valores && valores[campo] != null ? valores[campo] : "";
+    if (Array.isArray(tipo)) {
+      let op = pares(tipo);
+      if (valor !== "" && !op.some(p => String(p[0]) === String(valor))) op = op.concat([[valor, valor]]);
+      const vacio = op.some(p => p[0] === "") ? "" : '<option value="">Elige una opción</option>';
+      control.innerHTML = vacio + op.map(p => `<option value="${esc(p[0])}">${esc(p[1])}</option>`).join("");
+      control.value = valor;
+    } else control.value = valor;
+  });
+}
+function leerCampos(campos) {
+  const o = {};
+  campos.forEach(([campo,, tipo]) => { const v = $("f-" + campo).value.trim(); o[campo] = tipo === "numero" && v !== "" ? Number(v) : v; });
+  return o;
+}
+function mensajeFormulario(t) { $("f-mensaje").textContent = t; }
+async function ejecutarGuardado(accion) {
+  mensajeFormulario(""); $("f-guardar").disabled = true; $("f-guardar").textContent = "Guardando…";
+  try { await accion(); return true; }
+  catch (err) { mensajeFormulario("No se guardó: " + sinPunto(err.message) + "."); return false; }
+  finally { $("f-guardar").disabled = false; $("f-guardar").textContent = "Guardar en la hoja"; }
+}
+
+/* DATOS_DE_EJEMPLO: se muestran solo si no se puede leer la hoja de Google (por ejemplo, sin internet).
+   Cuando hay conexión, la página usa los datos de tu hoja. */
+const DATOS_DE_EJEMPLO = [
+  {"ID_CURSO": "CUR01", "NOMBRE_CURSO": "Estrategias para desarrollar el pensamiento crítico", "OBJETIVO": "Que el docente diseñe actividades de análisis de casos, debate y evaluación de fuentes que eleven el pensamiento crítico del alumnado.", "ID_COMPETENCIA": "C01", "ID_ESTRATEGIAS": "E01, E02, E05", "ID_ASIGNATURAS": "A01, A05, A13", "ID_INDICADORES": "IND01, IND04, IND10, IND13", "ALUMNOS_NIVEL_BAJO_EN_COMPETENCIA": 7, "MODALIDAD": "Presencial", "DURACION_HORAS": 20, "PERIODO": "Enero 2027", "CUPO_DOCENTES": 25, "PRODUCTO_FINAL": "Secuencia didáctica con una estrategia aplicada y su rúbrica de 4 niveles"},
+  {"ID_CURSO": "CUR02", "NOMBRE_CURSO": "Aprendizaje colaborativo y trabajo en equipo", "OBJETIVO": "Que el docente organice equipos con roles claros y evalúe el trabajo colaborativo con coevaluación.", "ID_COMPETENCIA": "C03", "ID_ESTRATEGIAS": "E13, E14, E18", "ID_ASIGNATURAS": "A09, A13, A15", "ID_INDICADORES": "IND07, IND11", "ALUMNOS_NIVEL_BAJO_EN_COMPETENCIA": 5, "MODALIDAD": "Híbrida", "DURACION_HORAS": 16, "PERIODO": "Febrero 2027", "CUPO_DOCENTES": 25, "PRODUCTO_FINAL": "Plan de proyecto en equipo con formato de coevaluación"},
+  {"ID_CURSO": "CUR03", "NOMBRE_CURSO": "Aprendizaje basado en problemas y análisis de datos", "OBJETIVO": "Que el docente plantee problemas reales y guíe a los estudiantes a decidir con base en datos.", "ID_COMPETENCIA": "C04", "ID_ESTRATEGIAS": "E19, E20, E21", "ID_ASIGNATURAS": "A06, A09, A13", "ID_INDICADORES": "IND06, IND08, IND15", "ALUMNOS_NIVEL_BAJO_EN_COMPETENCIA": 11, "MODALIDAD": "En línea", "DURACION_HORAS": 24, "PERIODO": "Marzo 2027", "CUPO_DOCENTES": 30, "PRODUCTO_FINAL": "Problema situado con guía de evaluación de 4 niveles"}
+];
+
+const COMPETENCIAS = {
+  C01:"Pensamiento crítico", C02:"Comunicación efectiva", C03:"Trabajo colaborativo",
+  C04:"Resolución de problemas", C05:"Responsabilidad ética y ciudadana"
+};
+const MODALIDADES = ["Presencial","Híbrida","En línea"];
+const COLUMNAS = ["ID_CURSO","NOMBRE_CURSO","OBJETIVO","ID_COMPETENCIA","ID_ESTRATEGIAS","ID_ASIGNATURAS","ID_INDICADORES","ALUMNOS_NIVEL_BAJO_EN_COMPETENCIA","MODALIDAD","DURACION_HORAS","PERIODO","CUPO_DOCENTES","PRODUCTO_FINAL"];
+const LISTAS = ["ID_ESTRATEGIAS","ID_ASIGNATURAS","ID_INDICADORES"];   // IDs separados por coma
+const CAMPOS = [
+  ["ID_CURSO","ID del curso (por ejemplo CUR04)","texto"],
+  ["NOMBRE_CURSO","Nombre del curso","texto"],
+  ["ID_COMPETENCIA","Competencia",Object.keys(COMPETENCIAS).map(c => [c, c + " " + COMPETENCIAS[c]])],
+  ["MODALIDAD","Modalidad",MODALIDADES],
+  ["DURACION_HORAS","Duración en horas","numero"],
+  ["PERIODO","Periodo (por ejemplo Abril 2027)","texto"],
+  ["CUPO_DOCENTES","Cupo de docentes","numero"],
+  ["ID_ESTRATEGIAS","Estrategias (IDs separados por coma)","texto"],
+  ["ID_ASIGNATURAS","Asignaturas (IDs separados por coma)","texto"],
+  ["ID_INDICADORES","Indicadores (IDs separados por coma)","texto"],
+  ["OBJETIVO","Objetivo","area"],
+  ["PRODUCTO_FINAL","Producto final","area"]
+];
+let DATOS = [], conectado = false, editando = null, BAJOS = null;
+const limpiar = r => Object.fromEntries(COLUMNAS.map(c => [c, r[c] == null ? "" : r[c]]));
+const normalizarLista = t => String(t).split(",").map(s => s.trim()).filter(Boolean).join(", ");
+const etiquetas = lista => String(lista).split(",").map(s => s.trim()).filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join("");
+const relacion = (titulo, lista) => `<div class="rel"><span class="rl">${titulo}</span>${etiquetas(lista)}</div>`;
+const bajosDe = d => BAJOS ? (BAJOS[d.ID_COMPETENCIA] || 0) : Number(d.ALUMNOS_NIVEL_BAJO_EN_COMPETENCIA) || 0;
+
+async function cargar() {
+  estado("Cargando datos de la hoja de Google…", "carga");
+  $("actualizar").disabled = true;
+  try {
+    if (!urlValida()) throw new Error("falta la URL de Apps Script al inicio del archivo");
+    const r = await leer(NOMBRE_PESTANA);
+    DATOS = r.tablas[0].filas.map(limpiar); conectado = true;
+    try {   // los alumnos en nivel Bajo se cuentan con la pestaña ALUMNOS, así el dato siempre es de la competencia correcta
+      const a = (await leer(PESTANA_ALUMNOS)).tablas[0].filas;
+      BAJOS = Object.fromEntries(Object.keys(COMPETENCIAS).map(c => [c, a.filter(x => x[c] === "Bajo").length]));
+    } catch (e) { BAJOS = null; }
+    estado("Conectado a la hoja de Google. " + DATOS.length + " cursos cargados.", "ok");
+  } catch (e) {
+    DATOS = DATOS_DE_EJEMPLO.map(limpiar); conectado = false; BAJOS = null;
+    estado("No se pudo leer la hoja: " + sinPunto(e.message) + ". Se muestran los datos de ejemplo del archivo y no se puede guardar. Pulsa Actualizar para reintentar.", "error");
+  }
+  $("actualizar").disabled = false; $("agregar").disabled = !conectado;
+  llenarFiltros(); pintar();
+}
+
+function llenarFiltros() {
+  llenarSelect($("competencia"), [...new Set(DATOS.map(d => d.ID_COMPETENCIA))].sort().map(c => [c, c + " " + (COMPETENCIAS[c] || "")]), "Todas las competencias");
+  llenarSelect($("modalidad"), [...new Set(DATOS.map(d => d.MODALIDAD))].sort((a, b) => a.localeCompare(b, "es")), "Todas las modalidades");
+}
+function filtrar() {
+  const q = quitarAcentos($("buscar").value.trim()), c = $("competencia").value, m = $("modalidad").value;
+  return DATOS.filter(d => (!c || d.ID_COMPETENCIA === c) && (!m || d.MODALIDAD === m) &&
+    (!q || quitarAcentos(Object.values(d).join(" ")).includes(q)));
+}
+function pintar() {
+  const lista = filtrar();
+  $("cuerpo").innerHTML = lista.map(d => `<tr>
+    <td class="id">${esc(d.ID_CURSO)}</td>
+    <td class="curso"><strong>${esc(d.NOMBRE_CURSO)}</strong><span class="obj">${esc(d.OBJETIVO)}</span></td>
+    <td class="comp"><span class="cod">${esc(d.ID_COMPETENCIA)}</span>${esc(COMPETENCIAS[d.ID_COMPETENCIA] || "")}</td>
+    <td class="formato"><strong>${esc(d.MODALIDAD)}</strong><span>${esc(d.DURACION_HORAS)} horas</span><span>${esc(d.PERIODO)}</span></td>
+    <td class="centro">${esc(d.CUPO_DOCENTES)}</td>
+    <td class="centro"><span class="chip ${bajosDe(d) ? "Bajo" : "n0"}">${bajosDe(d)}</span></td>
+    <td class="rels">${relacion("Estrategias", d.ID_ESTRATEGIAS)}${relacion("Asignaturas", d.ID_ASIGNATURAS)}${relacion("Indicadores", d.ID_INDICADORES)}</td>
+    <td class="largo">${esc(d.PRODUCTO_FINAL)}</td>
+    <td class="acciones"><button class="peque" type="button" data-id="${esc(d.ID_CURSO)}" ${conectado ? "" : "disabled"}>Editar</button></td></tr>`).join("");
+  $("vacio").hidden = lista.length > 0;
+  const h = lista.reduce((s, d) => s + Number(d.DURACION_HORAS || 0), 0), cupo = lista.reduce((s, d) => s + Number(d.CUPO_DOCENTES || 0), 0);
+  $("resumen").innerHTML = `Mostrando <strong>${lista.length}</strong> de ${DATOS.length} cursos, <strong>${h}</strong> horas de formación y <strong>${cupo}</strong> lugares para docentes`;
+}
+
+function abrirFormulario(curso) {
+  editando = curso || null;
+  $("dialogo-titulo").textContent = curso ? "Editar curso " + curso.ID_CURSO : "Agregar curso";
+  llenarCampos(CAMPOS, curso);
+  $("f-ID_CURSO").readOnly = !!curso;
+  $("f-clave").value = claveGuardada(); mensajeFormulario("");
+  abrirDialogo(); (curso ? $("f-NOMBRE_CURSO") : $("f-ID_CURSO")).focus();
+}
+
+$("formulario").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nuevo = leerCampos(CAMPOS), clave = $("f-clave").value;
+  LISTAS.forEach(c => nuevo[c] = normalizarLista(nuevo[c]));
+  const vacios = CAMPOS.filter(([c]) => nuevo[c] === "").map(x => x[1]);
+  if (vacios.length) return mensajeFormulario("Completa: " + vacios.join(", ") + ".");
+  if (["DURACION_HORAS","CUPO_DOCENTES"].some(c => !Number.isInteger(nuevo[c]) || nuevo[c] < 1)) return mensajeFormulario("La duración y el cupo deben ser números enteros mayores que 0.");
+  if (!clave) return mensajeFormulario("Escribe la clave para poder guardar.");
+  let cuerpo;
+  if (editando) {
+    const datos = {};
+    COLUMNAS.forEach(c => { if (c in nuevo && c !== "ID_CURSO" && String(nuevo[c]) !== String(editando[c])) datos[c] = nuevo[c]; });
+    if (!Object.keys(datos).length) return mensajeFormulario("No hay cambios que guardar.");
+    cuerpo = { clave, accion: "editar", hoja: NOMBRE_PESTANA, id: editando.ID_CURSO, datos };
+  } else {
+    if (DATOS.some(d => String(d.ID_CURSO) === String(nuevo.ID_CURSO))) return mensajeFormulario("Ya existe un curso con el ID " + nuevo.ID_CURSO + ".");
+    cuerpo = { clave, accion: "agregar", hoja: NOMBRE_PESTANA, datos: nuevo };
+  }
+  let guardado = null;
+  if (!await ejecutarGuardado(async () => { guardado = limpiar((await enviar(cuerpo)).registro); })) return;
+  const pos = DATOS.findIndex(d => String(d.ID_CURSO) === String(guardado.ID_CURSO));
+  if (pos === -1) DATOS.push(guardado); else DATOS[pos] = guardado;
+  recordarClave(clave); cerrarDialogo();
+  estado((editando ? "Cambios guardados en la hoja de Google para " : "Curso agregado a la hoja de Google: ") + guardado.ID_CURSO + ".", "ok");
+  llenarFiltros(); pintar();
+});
+$("agregar").addEventListener("click", () => abrirFormulario(null));
+$("f-cancelar").addEventListener("click", cerrarDialogo);
+$("actualizar").addEventListener("click", cargar);
+$("cuerpo").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  const d = DATOS.find(x => String(x.ID_CURSO) === b.dataset.id); if (d) abrirFormulario(d);
+});
+["input","change"].forEach(ev => ["buscar","competencia","modalidad"].forEach(id => $(id).addEventListener(ev, pintar)));
+$("limpiar").addEventListener("click", () => { $("buscar").value = ""; $("competencia").value = ""; $("modalidad").value = ""; pintar(); $("buscar").focus(); });
+
+construirRejilla(CAMPOS);
+cargar();
+</script>
+</body>
+</html>
