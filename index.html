@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F5F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1719" media="(prefers-color-scheme: dark)">
+<title>Instituto del Oriente</title>
+<style>
+:root{
+  --fondo:#F2F5F4; --superficie:#FFFFFF; --tinta:#16222B; --suave:#5B6B73; --borde:#D6DEDC;
+  --acento:#0F6E6E; --acento-fondo:#E3F1F0; --hover:#F0F6F5;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --fondo:#0F1719; --superficie:#172124; --tinta:#E6EEEC; --suave:#9DB0AE; --borde:#2A3A3D;
+    --acento:#5FC4BF; --acento-fondo:#1B3434; --hover:#1C2A2D;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:16px/1.5 "Avenir Next","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  overflow-wrap:break-word}
+.pagina{max-width:1280px;margin:0 auto;
+  padding:max(32px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left))}
+h1{font-size:clamp(30px, 9vw, 40px);line-height:1.1;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+.sub{margin:0 0 32px;color:var(--suave);font-size:clamp(16px, 4.4vw, 17px)}
+h2{font-size:18px;margin:0 0 14px}
+.menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr));gap:14px}
+.menu li{display:flex}
+.menu a{display:block;width:100%;min-height:88px;padding:18px 20px 20px;background:var(--superficie);border:1px solid var(--borde);
+  border-radius:12px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  transition:border-color .15s,background-color .15s}
+.menu a:active{border-color:var(--acento);background:var(--acento-fondo)}
+.menu strong{display:block;font-size:19px;margin-bottom:6px}
+.menu span{display:block;color:var(--suave);font-size:15px}
+@media (hover:hover){
+  .menu a:hover{border-color:var(--acento);background:var(--hover)}
+  .menu a:hover strong{color:var(--acento)}
+}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.menu a{transition:none}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <h1>Instituto del Oriente</h1>
+  <p class="sub">Plataforma curricular de nivel Universidad. Datos ficticios con fines didácticos.</p>
+
+  <nav class="menu" aria-labelledby="titulo-menu">
+    <h2 id="titulo-menu">Elige una sección</h2>
+    <ul>
+      <li><a href="alumnos.html"><strong>Alumnos</strong><span>Desempeño por competencia, necesidades de atención y adaptaciones curriculares de cada alumno.</span></a></li>
+      <li><a href="estrategias.html"><strong>Estrategias</strong><span>Estrategias pedagógicas con su propósito, sus recursos y su criterio de evaluación.</span></a></li>
+      <li><a href="evaluacion.html"><strong>Evaluación</strong><span>Indicadores con rúbrica de 4 niveles, tablero de resultados y captura de nuevos resultados.</span></a></li>
+      <li><a href="plan-estudios.html"><strong>Plan de estudios</strong><span>Asignaturas, créditos y la matriz de competencias por asignatura.</span></a></li>
+      <li><a href="formacion.html"><strong>Formación docente</strong><span>Cursos para el profesorado, ligados a las competencias donde más alumnos necesitan apoyo.</span></a></li>
+    </ul>
+  </nav>
+</main>
+</body>
+</html>
